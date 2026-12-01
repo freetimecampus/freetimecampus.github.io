@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FreeTime</title>
+<meta name="description" content="See when your friends are free and meet students on your campus.">
+<meta property="og:title" content="FreeTime 👋">
+<meta property="og:description" content="See when your friends are free and meet students on your campus.">
+<meta property="og:image" content="https://freetimecampus.github.io/icon.png">
+<meta property="og:url" content="https://freetimecampus.github.io/">
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<link rel="icon" href="/icon.png">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #1C1C1E; color: #fff; font-family: -apple-system, system-ui, "Segoe UI", Roboto, Arial, sans-serif; }
+  .wrap { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px 20px; text-align: center; }
+  img.logo { width: 96px; height: 96px; border-radius: 24px; margin-bottom: 18px; }
+  h1 { font-size: 26px; margin: 0 0 8px; }
+  .nick { display: inline-block; background: #2C2C30; border-radius: 14px; padding: 8px 16px; font-size: 20px; font-weight: 800; margin: 10px 0 6px; }
+  p { color: #B8B8BE; font-size: 16px; line-height: 1.5; margin: 6px 0; max-width: 340px; }
+  a.btn { display: block; width: 100%; max-width: 340px; padding: 16px; border-radius: 16px; font-size: 17px; font-weight: 800; text-decoration: none; margin-top: 12px; }
+  .main { background: #D7F36B; color: #1C1C1E; }
+  .alt { background: #2C2C30; color: #fff; }
+  .small { font-size: 13px; color: #8A8A90; margin-top: 18px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <img class="logo" src="/icon.png" alt="FreeTime">
+  <h1 id="title">Add me on FreeTime 👋</h1>
+  <div class="nick" id="nick" style="display:none"></div>
+  <p>See when your friends are free and meet students on your campus.</p>
+  <a class="btn main" id="open" href="#">Open FreeTime</a>
+  <a class="btn alt" id="get" href="#">Get the app</a>
+  <p class="small" id="note">Already have FreeTime? Tap “Open FreeTime”.</p>
+</div>
+<script>
+// ---- Settings ----
+var PKG = 'com.freetimecampus.app';
+var PLAY = 'https://play.google.com/store/apps/details?id=' + PKG;
+var APPSTORE = 'https://apps.apple.com/app/id6825707100';
+
+// ---- The nickname from the link: ...github.io/?u=nickname ----
+var q = new URLSearchParams(location.search);
+var nick = (q.get('u') || '').trim().replace(/^@/, '');
+try { if (!/^[\p{L}\p{M}\p{N}_.\-]{1,40}$/u.test(nick)) nick = ''; } catch (e) { if (/[<>"'&\s]/.test(nick)) nick = ''; }
+// A shared post: ...github.io/?p=<post id>. The post itself is never shown here (only students on FreeTime see it).
+var post = (q.get('p') || '').trim().toLowerCase();
+if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(post)) post = '';
+if (post) nick = '';
+var path = post ? 'post/' + post : 'add/' + encodeURIComponent(nick);
+var target = !!(nick || post);
+
+var ua = navigator.userAgent || '';
+var isAndroid = /Android/i.test(ua);
+var isIOS = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && 'ontouchend' in document);
+
+// LINE's own browser cannot open apps; this asks LINE to open the page in the phone's normal browser instead.
+var leaving = false;
+if (/ Line\//i.test(ua) && q.get('openExternalBrowser') !== '1') {
+  leaving = true;
+  q.set('openExternalBrowser', '1');
+  location.replace(location.pathname + '?' + q.toString());
+}
+
+if (post) {
+  document.getElementById('title').textContent = 'A post on FreeTime 📸';
+  document.querySelector('.wrap > p').textContent = 'Open it in FreeTime to see it. Posts are only for students on FreeTime.';
+}
+if (nick) {
+  document.getElementById('nick').textContent = '@' + nick;
+  document.getElementById('nick').style.display = 'inline-block';
+}
+
+var appLink = 'freetime://' + path;
+// Google Play passes this to FreeTime after install, so a new student sees "Your first friend" right after sign-up.
+if (nick) PLAY = PLAY + '&referrer=' + encodeURIComponent('u=' + nick);
+var store = isIOS ? (APPSTORE || '') : PLAY;
+// On Android this one link opens the app if it is installed, and Google Play if it is not.
+var androidLink = 'intent://' + path + '#Intent;scheme=freetime;package=' + PKG + ';S.browser_fallback_url=' + encodeURIComponent(PLAY) + ';end';
+
+var openBtn = document.getElementById('open');
+var getBtn = document.getElementById('get');
+openBtn.href = target ? (isAndroid ? androidLink : appLink) : (isAndroid ? PLAY : (store || '#'));
+if (store) getBtn.href = store;
+else { getBtn.removeAttribute('href'); getBtn.textContent = 'iPhone version coming soon'; getBtn.style.opacity = '0.6'; }
+if (!target) { document.getElementById('note').textContent = ''; if (!isAndroid) openBtn.style.display = 'none'; }
+// On a computer: FreeTime is a phone app, so no "Open FreeTime" button - the two store buttons instead.
+if (!isAndroid && !isIOS) {
+  // Both stores, two equal buttons.
+  openBtn.style.display = 'block';
+  openBtn.className = 'btn alt'; openBtn.href = APPSTORE; openBtn.textContent = 'Get it on the App Store';
+  getBtn.className = 'btn alt'; getBtn.href = PLAY;
+  getBtn.textContent = 'Get it on Google Play';
+  document.getElementById('note').textContent = 'FreeTime is a phone app. Open this link on your phone' + (nick ? ' to add @' + nick + '.' : '.');
+}
+
+// iPhone: Safari shows an error box when FreeTime is not installed and "Open FreeTime" is tapped,
+// so on iPhone the big button goes to the App Store (it shows "Open" there if FreeTime is installed),
+// and opening the app straight away is a small second button for students who already have it.
+if (isIOS && store) {
+  getBtn.className = 'btn main'; getBtn.textContent = 'Get FreeTime on the App Store';
+  openBtn.className = 'btn alt'; openBtn.textContent = 'I already have FreeTime';
+  if (openBtn.parentNode) openBtn.parentNode.insertBefore(getBtn, openBtn);
+  document.getElementById('note').textContent = nick ? 'Already have FreeTime? Tap "I already have FreeTime" to add @' + nick + '.' : post ? 'Already have FreeTime? Tap "I already have FreeTime" to see the post.' : '';
+}
+
+// ---- Counting visits (anonymous: only "a visit", the phone type, and the ?s= source; no IP, no name) ----
+function track(kind) {
+  if (leaving) return;
+  try {
+    var src = (q.get('s') || '').replace(/[^\w\-]/g, '').slice(0, 30) || null;
+    fetch('https://tbumdfzvvzjggugmudgv.supabase.co/rest/v1/link_visits', {
+      method: 'POST', keepalive: true,
+      headers: { apikey: 'sb_publishable_rU3cYlez5b19gP37V0bonA_FgoAqHI_', 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      body: JSON.stringify({ kind: kind, platform: isIOS ? 'ios' : isAndroid ? 'android' : 'desktop', invite: !!nick, src: src })
+    }).catch(function () {});
+  } catch (e) {}
+}
+track('view');
+getBtn.addEventListener('click', function () { track('store'); });
+openBtn.addEventListener('click', function () { track(openBtn.href.indexOf('play.google') >= 0 || openBtn.href.indexOf('apps.apple') >= 0 ? 'store' : 'open'); });
+
+// Android: open the app straight away (or Google Play if it is not installed).
+// iPhone: wait for a tap, because Safari shows an error box if the app is not installed.
+if (target && isAndroid && !leaving) {
+  setTimeout(function () { location.href = androidLink; }, 300);
+}
+</script>
+</body>
+</html>
