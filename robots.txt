@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
 Disallow: /add/
+Disallow: /demo/
 Sitemap: https://freetimecampus.github.io/sitemap.xml
