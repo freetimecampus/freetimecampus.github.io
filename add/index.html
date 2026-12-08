@@ -122,6 +122,17 @@ function track(kind) {
   } catch (e) {}
 }
 track('view');
+// iPhone (Tom 8 Dec): the App Store does not pass the link on, so note "@nick's link was opened on this network"
+// (a one-way hash of the network address, kept 1 day). After sign-up FreeTime offers to add @nick, like on Android.
+if (isIOS && nick && !leaving) {
+  try {
+    fetch('https://tbumdfzvvzjggugmudgv.supabase.co/rest/v1/rpc/invite_seen', {
+      method: 'POST', keepalive: true,
+      headers: { apikey: 'sb_publishable_rU3cYlez5b19gP37V0bonA_FgoAqHI_', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ n: nick })
+    }).catch(function () {});
+  } catch (e) {}
+}
 getBtn.addEventListener('click', function () { track('store'); });
 openBtn.addEventListener('click', function () { track(openBtn.href.indexOf('play.google') >= 0 || openBtn.href.indexOf('apps.apple') >= 0 ? 'store' : 'open'); });
 
