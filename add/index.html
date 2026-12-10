@@ -124,7 +124,7 @@ function track(kind) {
 }
 track('view');
 // iPhone (Tom 8 Dec): the App Store does not pass the link on, so note "@nick's link was opened on this network"
-// (a one-way hash of the network address, kept at most 3 hours). After sign-up FreeTime offers to add @nick, like on Android.
+// (a one-way hash of the network address, kept at most 24 hours). After sign-up FreeTime offers to add @nick, like on Android.
 if (isIOS && post && !leaving) { // a shared post: same note for the post, so the new app can open it after sign-up
   try {
     fetch('https://tbumdfzvvzjggugmudgv.supabase.co/rest/v1/rpc/post_seen', {
