@@ -69,7 +69,7 @@ if (/ Line\//i.test(ua) && q.get('openExternalBrowser') !== '1') {
 
 if (post) {
   document.getElementById('title').textContent = 'A post on FreeTime 📸';
-  document.querySelector('.wrap > p').textContent = 'Open it in FreeTime to see it. Posts are only for students on FreeTime.';
+  document.querySelector('.wrap > p').textContent = 'Open it in FreeTime to see it. Posts are only for students on FreeTime. New to FreeTime? Get the app and sign up - the post opens by itself. If it doesn\'t, come back and tap this link again.';
 }
 if (nick) {
   document.getElementById('nick').textContent = '@' + nick;
@@ -79,6 +79,7 @@ if (nick) {
 var appLink = 'freetime://' + path;
 // Google Play passes this to FreeTime after install, so a new student sees "Your first friend" right after sign-up.
 if (nick) PLAY = PLAY + '&referrer=' + encodeURIComponent('u=' + nick);
+else if (post) PLAY = PLAY + '&referrer=' + encodeURIComponent('p=' + post); // a shared post opens right after sign-up
 var store = isIOS ? (APPSTORE || '') : PLAY;
 // On Android this one link opens the app if it is installed, and Google Play if it is not.
 var androidLink = 'intent://' + path + '#Intent;scheme=freetime;package=' + PKG + ';S.browser_fallback_url=' + encodeURIComponent(PLAY) + ';end';
@@ -123,7 +124,16 @@ function track(kind) {
 }
 track('view');
 // iPhone (Tom 8 Dec): the App Store does not pass the link on, so note "@nick's link was opened on this network"
-// (a one-way hash of the network address, kept 1 day). After sign-up FreeTime offers to add @nick, like on Android.
+// (a one-way hash of the network address, kept at most 3 hours). After sign-up FreeTime offers to add @nick, like on Android.
+if (isIOS && post && !leaving) { // a shared post: same note for the post, so the new app can open it after sign-up
+  try {
+    fetch('https://tbumdfzvvzjggugmudgv.supabase.co/rest/v1/rpc/post_seen', {
+      method: 'POST', keepalive: true,
+      headers: { apikey: 'sb_publishable_rU3cYlez5b19gP37V0bonA_FgoAqHI_', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p: post })
+    }).catch(function () {});
+  } catch (e) {}
+}
 if (isIOS && nick && !leaving) {
   try {
     fetch('https://tbumdfzvvzjggugmudgv.supabase.co/rest/v1/rpc/invite_seen', {
